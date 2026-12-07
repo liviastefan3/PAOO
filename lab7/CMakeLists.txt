@@ -12,6 +12,7 @@ endif()
 add_executable(lab7
     src/main.cpp
     src/Punct.cpp
+    src/Util.cpp
 )
 
 target_include_directories(lab7 PRIVATE ${PROJECT_SOURCE_DIR}/include)
