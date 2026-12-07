@@ -13,6 +13,10 @@ add_executable(lab7
     src/main.cpp
     src/Punct.cpp
     src/Util.cpp
+    src/Figura.cpp
+    src/Cerc.cpp
+    src/Dreptunghi.cpp
+    src/Triunghi.cpp
 )
 
 target_include_directories(lab7 PRIVATE ${PROJECT_SOURCE_DIR}/include)
