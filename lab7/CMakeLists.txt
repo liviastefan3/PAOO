@@ -17,6 +17,7 @@ add_executable(lab7
     src/Cerc.cpp
     src/Dreptunghi.cpp
     src/Triunghi.cpp
+    src/Desen.cpp
 )
 
 target_include_directories(lab7 PRIVATE ${PROJECT_SOURCE_DIR}/include)

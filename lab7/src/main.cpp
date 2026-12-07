@@ -1,11 +1,13 @@
 #include <iostream>
+#include <stdexcept>
+#include <utility>
 
 #include "Cerc.hpp"
+#include "Desen.hpp"
 #include "Dreptunghi.hpp"
 #include "Punct.hpp"
 #include "Triunghi.hpp"
 #include "Util.hpp"
-
 namespace grafica {
 // alt namespace, cu o functie care are acelasi nume ca una din geometrie::util
 void afiseazaTitlu(const std::string& titlu) {
@@ -72,8 +74,69 @@ void demoMostenire() {
     std::cout << "Obiecte ramase dupa delete: " << util::numarObiecte << '\n';
 }
 
+void demoOperatori() {
+    geometrie::util::afiseazaTitlu("3. Supraincarcarea operatorilor");
+    using namespace geometrie;
+
+    // --- operatori pe Punct ---
+    Punct a(1, 2), b(3, 4);
+    std::cout << "a = " << a << ", b = " << b << '\n';   // operator<<
+    std::cout << "a + b = " << a + b << '\n';            // a.operator+(b)
+    std::cout << "b - a = " << b - a << '\n';            // b.operator-(a)
+    std::cout << "2 * a = " << 2 * a << '\n';            // operator*(2, a) - friend
+    std::cout << "a == b ? " << (a == b ? "da" : "nu") << '\n';
+    a += b;                                              // a.operator+=(b)
+    std::cout << "dupa a += b, a = " << a << '\n';
+
+    // --- operatori pe Desen ---
+    std::cout << '\n';
+    Desen d1("D1");
+    d1 += Cerc(Punct(0, 0), 1);                          // operator+=
+    d1 += Dreptunghi(Punct(2, 2), 3, 4);
+    std::cout << d1 << '\n';
+    std::cout << "d1[1] este un " << d1[1].nume() << '\n'; // operator[]
+
+    // copy assignment
+    std::cout << '\n';
+    Desen d2("D2");
+    d2 += Triunghi(Punct(1, 1), 3, 4, 5);
+    d2 = d1;                                             // d2.operator=(d1)
+    d1 += Cerc(Punct(9, 9), 2);                          // modificam doar d1
+    std::cout << d1 << '\n';
+    std::cout << d2 << "   <- d2 nu s-a schimbat (copie deep)\n";
+
+    // auto-atribuire
+    std::cout << '\n';
+    d2 = d2;
+
+    // move assignment
+    std::cout << '\n';
+    Desen d3("D3");
+    d3 = std::move(d1);                                  // d3.operator=(std::move(d1))
+    std::cout << d3 << '\n';
+    std::cout << "d1 are acum " << d1.marime() << " figuri (resursele au fost mutate)\n";
+
+    // copy si move constructor (pentru comparatie)
+    std::cout << '\n';
+    Desen d4 = d3;                                       // copy constructor
+    Desen d5 = std::move(d4);                            // move constructor
+    std::cout << d5 << '\n';
+
+    // operator[] cu index invalid
+    try {
+        d5[100];
+    } catch (const std::out_of_range& e) {
+        std::cout << "Exceptie prinsa: " << e.what() << '\n';
+    }
+
+    std::cout << "\nFiguri in memorie inainte de iesirea din functie: "
+              << util::numarObiecte << '\n';
+}
+
 int main() {
     demoNamespaces();
     demoMostenire();
+    demoOperatori();
+    std::cout << "Figuri in memorie la final: " << geometrie::util::numarObiecte << '\n';
     return 0;
 }
